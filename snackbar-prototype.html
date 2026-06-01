@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Housing.com — Snackbar Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Rubik', sans-serif; background: #f0f0f0; display: flex; justify-content: center; padding: 32px 0 48px; min-height: 100vh; }
+    .wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .phone {
+      width: 360px; height: 720px; background: #F2F3F8;
+      border-radius: 32px; border: 1px solid #D8D8D8;
+      overflow: hidden; position: relative;
+      display: flex; flex-direction: column;
+    }
+    .status-bar { background: #fff; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; flex-shrink: 0; }
+    .status-time { font-size: 13px; font-weight: 500; color: #191C1B; }
+    .status-icons { display: flex; align-items: center; gap: 4px; color: #191C1B; font-size: 14px; }
+    .search-bar-area { background: #fff; padding: 8px 16px 12px; flex-shrink: 0; }
+    .search-row { display: flex; align-items: center; gap: 8px; }
+    .back-btn { font-size: 20px; color: #434343; flex-shrink: 0; }
+    .search-input { flex: 1; height: 44px; border: 1px solid #E1E2E8; border-radius: 12px; display: flex; align-items: center; padding: 0 12px; gap: 8px; background: #fff; }
+    .search-input-text { font-size: 13px; color: #43434399; font-family: 'Rubik', sans-serif; }
+    .filter-row { display: flex; gap: 8px; margin-top: 10px; overflow: hidden; }
+    .filter-chip { display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 8px; font-size: 11px; font-family: 'Rubik', sans-serif; white-space: nowrap; border: 1px solid #E1E2E8; background: #fff; color: #434343; flex-shrink: 0; }
+    .filter-chip.active { background: #F8F5FF; border-color: #5E23DC; color: #5E23DC; }
+    .tag-row { display: flex; gap: 8px; margin-top: 8px; }
+    .tag { display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 8px; font-size: 11px; border: 1px solid #E1E2E8; background: #fff; color: #434343; font-family: 'Rubik', sans-serif; }
+    .results-count { font-size: 11px; color: #656565; padding: 8px 16px 4px; flex-shrink: 0; }
+    .scroll-area { flex: 1; overflow: hidden; padding: 0 8px 80px; display: flex; flex-direction: column; gap: 12px; }
+    .listing-card { background: #fff; border-radius: 8px; overflow: hidden; }
+    .card-images { display: flex; gap: 8px; padding: 8px 8px 0; height: 116px; }
+    .card-img { flex: 1; border-radius: 8px; background: #C8CBD8; position: relative; overflow: hidden; }
+    .img-tag { position: absolute; bottom: 6px; left: 6px; background: rgba(0,0,0,0.8); border-radius: 6px; padding: 2px 6px; font-size: 9px; color: #fff; font-family: 'Rubik', sans-serif; }
+    .img-tag-tr { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.8); border-radius: 6px; padding: 2px 6px; font-size: 9px; color: #fff; font-family: 'Rubik', sans-serif; }
+    .card-img-1 { background: linear-gradient(135deg, #8B7355 0%, #6B5A42 100%); }
+    .card-img-2 { background: linear-gradient(135deg, #4A6741 0%, #2D4A2A 100%); }
+    .card-body { padding: 10px 10px 12px; }
+    .card-meta { font-size: 11px; color: #434343; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+    .dot { width: 3px; height: 3px; border-radius: 50%; background: #434343; }
+    .card-name { font-size: 13px; font-weight: 500; color: #222; margin-bottom: 2px; font-family: 'Rubik', sans-serif; }
+    .card-loc { font-size: 11px; color: #656565; margin-bottom: 8px; }
+    .card-type { font-size: 11px; color: #656565; }
+    .card-price { font-size: 13px; font-weight: 500; color: #222; margin-bottom: 10px; font-family: 'Rubik', sans-serif; }
+    .card-divider { height: 1px; background: #E1E2E8; margin-bottom: 10px; }
+    .card-footer { display: flex; align-items: center; gap: 8px; }
+    .owner-avatar { width: 24px; height: 24px; border-radius: 50%; background: #D8D8D8; flex-shrink: 0; }
+    .owner-info { flex: 1; }
+    .owner-name { font-size: 11px; color: #222; font-family: 'Rubik', sans-serif; }
+    .owner-role { font-size: 10px; color: #767676; font-family: 'Rubik', sans-serif; }
+    .card-actions { display: flex; gap: 6px; }
+    .btn-secondary { height: 30px; border-radius: 8px; background: #F2F3F8; border: none; padding: 0 10px; font-size: 11px; font-weight: 500; color: #5E23DC; font-family: 'Rubik', sans-serif; cursor: pointer; display: flex; align-items: center; }
+    .btn-icon { width: 30px; height: 30px; border-radius: 8px; background: #F2F3F8; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #5E23DC; font-size: 14px; }
+    .btn-primary-icon { width: 30px; height: 30px; border-radius: 8px; background: #5E23DC; border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; font-size: 14px; }
+    .bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 60px; background: #fff; border-top: 1px solid #E8E8E8; display: flex; align-items: flex-start; padding-top: 8px; z-index: 10; }
+    .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .nav-icon { font-size: 20px; color: #434343; }
+    .nav-label { font-size: 10px; color: #434343; font-family: 'Rubik', sans-serif; }
+    .snackbar { position: absolute; bottom: 72px; left: 12px; right: 12px; background: #fff; border-radius: 8px; border: 0.5px solid #E1E2E8; box-shadow: 0 8px 24px rgba(0,0,0,0.14); display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; z-index: 20; cursor: pointer; transform: translateY(100px); opacity: 0; transition: transform 0.4s cubic-bezier(0.34,1.26,0.64,1), opacity 0.3s ease; }
+    .snackbar.visible { transform: translateY(0); opacity: 1; }
+    .snackbar-text { font-size: 13px; color: rgba(0,0,0,0.88); font-family: 'Rubik', sans-serif; line-height: 1.4; }
+    .snackbar-cta { font-size: 13px; font-weight: 500; color: #5E23DC; font-family: 'Rubik', sans-serif; text-decoration: underline; white-space: nowrap; margin-left: 12px; flex-shrink: 0; }
+    .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); z-index: 25; transition: background 0.3s ease; pointer-events: none; border-radius: 32px; }
+    .overlay.active { background: rgba(0,0,0,0.38); pointer-events: all; }
+    .bottom-sheet { position: absolute; bottom: 0; left: 0; right: 0; background: #fff; border-radius: 20px 20px 0 0; z-index: 30; transform: translateY(100%); transition: transform 0.38s cubic-bezier(0.32,0.72,0,1); padding-bottom: 24px; }
+    .bottom-sheet.open { transform: translateY(0); }
+    .sheet-handle { width: 36px; height: 4px; background: #D8D8D8; border-radius: 2px; margin: 12px auto 0; }
+    .sheet-header { padding: 16px 20px 4px; }
+    .sheet-title { font-size: 15px; font-weight: 500; color: #222; font-family: 'Rubik', sans-serif; margin-bottom: 2px; }
+    .sheet-sub { font-size: 12px; color: #656565; font-family: 'Rubik', sans-serif; line-height: 1.4; }
+    .sheet-options { padding: 16px 20px 0; display: flex; flex-direction: column; }
+    .sheet-option { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 0.5px solid #F0F0F0; cursor: pointer; position: relative; }
+    .sheet-option:last-child { border-bottom: none; }
+    .option-icon-wrap { width: 40px; height: 40px; border-radius: 20px; background: #F8F5FF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; color: #5E23DC; }
+    .option-text { flex: 1; }
+    .option-label { font-size: 13px; font-weight: 500; color: #222; font-family: 'Rubik', sans-serif; }
+    .option-desc { font-size: 11px; color: #656565; font-family: 'Rubik', sans-serif; margin-top: 1px; }
+    .option-arrow { font-size: 16px; color: #C0C0C0; }
+    .option-selected-dot { width: 8px; height: 8px; border-radius: 50%; background: #5E23DC; position: absolute; right: 0; opacity: 0; transition: opacity 0.2s; }
+    .sheet-option.selected .option-selected-dot { opacity: 1; }
+    .sheet-option.selected .option-label { color: #5E23DC; }
+    .sheet-option.selected .option-icon-wrap { background: #EDE8FC; }
+    .sheet-confirm-btn { margin: 20px 20px 0; background: #5E23DC; border: none; border-radius: 10px; height: 46px; width: calc(100% - 40px); color: #fff; font-size: 14px; font-weight: 500; font-family: 'Rubik', sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: opacity 0.2s; }
+    .sheet-confirm-btn:active { opacity: 0.85; }
+    .confirmed-toast { position: absolute; bottom: 72px; left: 12px; right: 12px; background: #008F4B; border-radius: 8px; padding: 14px 16px; z-index: 40; display: flex; align-items: center; gap: 10px; transform: translateY(100px); opacity: 0; transition: transform 0.35s cubic-bezier(0.34,1.2,0.64,1), opacity 0.25s ease; }
+    .confirmed-toast.show { transform: translateY(0); opacity: 1; }
+    .confirmed-toast-text { font-size: 13px; color: #fff; font-family: 'Rubik', sans-serif; }
+    .replay-btn { background: #fff; border: 1px solid #E1E2E8; border-radius: 8px; padding: 10px 24px; font-size: 13px; color: #434343; cursor: pointer; font-family: 'Rubik', sans-serif; }
+    .replay-btn:hover { background: #F2F3F8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="phone" id="phone">
+      <div class="status-bar">
+        <span class="status-time">9:30</span>
+        <div class="status-icons">
+          <i class="ti ti-wifi"></i>
+          <i class="ti ti-signal-3g"></i>
+          <i class="ti ti-battery-2"></i>
+        </div>
+      </div>
+      <div class="search-bar-area">
+        <div class="search-row">
+          <i class="ti ti-arrow-left back-btn"></i>
+          <div class="search-input">
+            <i class="ti ti-search" style="font-size:16px;color:#434343;"></i>
+            <span class="search-input-text">What are you looking for?</span>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-chip"><i class="ti ti-arrows-sort" style="font-size:13px;"></i></div>
+          <div class="filter-chip active"><i class="ti ti-adjustments-horizontal" style="font-size:13px;"></i> Filters (3) · Clear</div>
+          <div class="filter-chip">Budget <i class="ti ti-chevron-down" style="font-size:11px;"></i></div>
+          <div class="filter-chip">BHK type <i class="ti ti-chevron-down" style="font-size:11px;"></i></div>
+        </div>
+        <div class="tag-row">
+          <div class="tag">🔥 City hotspots</div>
+          <div class="tag">📈 New in Gurugram</div>
+        </div>
+      </div>
+      <div class="results-count">44 projects in Sector 24</div>
+      <div class="scroll-area">
+        <div class="listing-card">
+          <div class="card-images">
+            <div class="card-img card-img-1">
+              <div class="img-tag-tr">Zero brokerage &nbsp; RERA</div>
+              <div class="img-tag">1/23</div>
+            </div>
+            <div class="card-img card-img-2">
+              <div class="img-tag">1 day ago</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta"><span>Ready to Move</span><div class="dot"></div><span>Avg. Price/ sq.ft. <strong>₹14k</strong></span></div>
+            <div class="card-name">Ariisto Bellanza Phase 1</div>
+            <div class="card-loc">Sector 73, near Dwarka Expressway, New Gurgaon</div>
+            <div class="card-type">3 BHK Apartment</div>
+            <div class="card-price">₹ 73.50 L – ₹ 79 L</div>
+            <div class="card-divider"></div>
+            <div class="card-footer">
+              <div class="owner-avatar"></div>
+              <div class="owner-info">
+                <div class="owner-name">Yashsvir Singh</div>
+                <div class="owner-role">Owner</div>
+              </div>
+              <div class="card-actions">
+                <button class="btn-secondary">View Number</button>
+                <button class="btn-icon"><i class="ti ti-brand-whatsapp"></i></button>
+                <button class="btn-primary-icon"><i class="ti ti-phone"></i></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="listing-card">
+          <div class="card-images">
+            <div class="card-img" style="background:linear-gradient(135deg,#5A6B8A,#3A4A62);">
+              <div class="img-tag-tr">Zero brokerage &nbsp; RERA</div>
+              <div class="img-tag">1/23</div>
+            </div>
+            <div class="card-img" style="background:linear-gradient(135deg,#7A5A4A,#5A3A2A);">
+              <div class="img-tag">1 day ago</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-meta"><span>Under Construction</span><div class="dot"></div><span>Avg. Price/ sq.ft. <strong>₹12k</strong></span></div>
+            <div class="card-name">Sobha City Vista</div>
+            <div class="card-loc">Sector 108, Dwarka Expressway</div>
+            <div class="card-type">2, 3 BHK Apartment</div>
+            <div class="card-price">₹ 1.10 Cr – ₹ 1.65 Cr</div>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-nav">
+        <div class="nav-item"><i class="ti ti-home nav-icon"></i><span class="nav-label">Home</span></div>
+        <div class="nav-item"><i class="ti ti-building nav-icon"></i><span class="nav-label">Buy</span></div>
+        <div class="nav-item"><i class="ti ti-bulb nav-icon"></i><span class="nav-label">Suggestions</span></div>
+        <div class="nav-item"><i class="ti ti-heart nav-icon"></i><span class="nav-label">Saved</span></div>
+      </div>
+      <div class="snackbar" id="snackbar">
+        <span class="snackbar-text">Sellers are reaching out to you!</span>
+        <span class="snackbar-cta">View</span>
+      </div>
+      <div class="overlay" id="overlay"></div>
+      <div class="bottom-sheet" id="bottomSheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <div class="sheet-title">When can sellers call you?</div>
+          <div class="sheet-sub">We'll share your preferred time so they can reach you when it works best.</div>
+        </div>
+        <div class="sheet-options" id="sheetOptions">
+          <div class="sheet-option" data-value="morning"><div class="option-icon-wrap"><i class="ti ti-sun"></i></div><div class="option-text"><div class="option-label">Morning</div><div class="option-desc">8 AM – 12 PM</div></div><i class="ti ti-chevron-right option-arrow"></i><div class="option-selected-dot"></div></div>
+          <div class="sheet-option" data-value="afternoon"><div class="option-icon-wrap"><i class="ti ti-cloud-sun"></i></div><div class="option-text"><div class="option-label">Afternoon</div><div class="option-desc">12 PM – 5 PM</div></div><i class="ti ti-chevron-right option-arrow"></i><div class="option-selected-dot"></div></div>
+          <div class="sheet-option" data-value="evening"><div class="option-icon-wrap"><i class="ti ti-moon"></i></div><div class="option-text"><div class="option-label">Evening</div><div class="option-desc">5 PM – 9 PM</div></div><i class="ti ti-chevron-right option-arrow"></i><div class="option-selected-dot"></div></div>
+          <div class="sheet-option" data-value="anytime"><div class="option-icon-wrap"><i class="ti ti-clock"></i></div><div class="option-text"><div class="option-label">Anytime</div><div class="option-desc">I'm flexible, call whenever</div></div><i class="ti ti-chevron-right option-arrow"></i><div class="option-selected-dot"></div></div>
+          <div class="sheet-option" data-value="weekend"><div class="option-icon-wrap"><i class="ti ti-calendar"></i></div><div class="option-text"><div class="option-label">Weekends only</div><div class="option-desc">Saturday & Sunday</div></div><i class="ti ti-chevron-right option-arrow"></i><div class="option-selected-dot"></div></div>
+        </div>
+        <button class="sheet-confirm-btn" id="confirmBtn">Confirm preference</button>
+      </div>
+      <div class="confirmed-toast" id="confirmedToast">
+        <i class="ti ti-circle-check" style="font-size:18px;color:#fff;"></i>
+        <span class="confirmed-toast-text">Preference saved! Sellers will reach out at the right time.</span>
+      </div>
+    </div>
+    <button class="replay-btn" onclick="triggerSnackbar()">↺ Replay animation</button>
+  </div>
+  <script>
+    const snackbar = document.getElementById('snackbar');
+    const overlay = document.getElementById('overlay');
+    const bottomSheet = document.getElementById('bottomSheet');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const confirmedToast = document.getElementById('confirmedToast');
+    const options = document.querySelectorAll('.sheet-option');
+    let selectedValue = null;
+    let snackbarTimer = null;
+
+    function triggerSnackbar() {
+      snackbar.classList.remove('visible');
+      bottomSheet.classList.remove('open');
+      overlay.classList.remove('active');
+      confirmedToast.classList.remove('show');
+      selectedValue = null;
+      options.forEach(o => o.classList.remove('selected'));
+      clearTimeout(snackbarTimer);
+      setTimeout(() => {
+        snackbar.classList.add('visible');
+        snackbarTimer = setTimeout(() => snackbar.classList.remove('visible'), 5000);
+      }, 600);
+    }
+
+    snackbar.addEventListener('click', () => {
+      clearTimeout(snackbarTimer);
+      snackbar.classList.remove('visible');
+      setTimeout(() => { overlay.classList.add('active'); bottomSheet.classList.add('open'); }, 120);
+    });
+
+    overlay.addEventListener('click', () => {
+      bottomSheet.classList.remove('open');
+      overlay.classList.remove('active');
+    });
+
+    options.forEach(opt => {
+      opt.addEventListener('click', () => {
+        options.forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedValue = opt.dataset.value;
+      });
+    });
+
+    confirmBtn.addEventListener('click', () => {
+      if (!selectedValue) {
+        confirmBtn.style.opacity = '0.5';
+        confirmBtn.textContent = 'Pick a time first';
+        setTimeout(() => { confirmBtn.style.opacity = '1'; confirmBtn.textContent = 'Confirm preference'; }, 1400);
+        return;
+      }
+      bottomSheet.classList.remove('open');
+      overlay.classList.remove('active');
+      setTimeout(() => {
+        confirmedToast.classList.add('show');
+        setTimeout(() => confirmedToast.classList.remove('show'), 3200);
+      }, 300);
+    });
+
+    triggerSnackbar();
+  </script>
+</body>
+</html>
