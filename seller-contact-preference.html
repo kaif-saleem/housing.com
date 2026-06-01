@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Housing.com — Seller Contact Preference</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Rubik',sans-serif;background:#e8e8e8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:32px 0 48px;}
+
+    /* ── Phone shell ── */
+    .phone{width:360px;height:720px;background:#F2F3F8;border-radius:32px;border:1.5px solid #C8C8C8;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(0,0,0,0.18);}
+
+    /* ── Status bar ── */
+    .status-bar{background:#fff;height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;flex-shrink:0;}
+    .status-time{font-size:13px;font-weight:500;color:#191C1B;}
+    .status-icons{display:flex;align-items:center;gap:4px;font-size:14px;color:#191C1B;}
+
+    /* ── Search bar ── */
+    .search-area{background:#fff;padding:8px 16px 10px;flex-shrink:0;}
+    .search-row{display:flex;align-items:center;gap:8px;}
+    .search-box{flex:1;height:44px;border:1px solid #E1E2E8;border-radius:12px;display:flex;align-items:center;padding:0 12px;gap:8px;background:#fff;}
+    .search-placeholder{font-size:13px;color:#43434399;}
+    .filter-row{display:flex;gap:8px;margin-top:8px;overflow:hidden;}
+    .chip{display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:8px;font-size:11px;border:1px solid #E1E2E8;background:#fff;color:#434343;white-space:nowrap;flex-shrink:0;}
+    .chip.active{background:#F8F5FF;border-color:#5E23DC;color:#5E23DC;}
+
+    /* ── Result count ── */
+    .result-count{font-size:11px;color:#656565;padding:6px 16px;flex-shrink:0;}
+
+    /* ── Scroll area ── */
+    .scroll-area{flex:1;overflow:hidden;padding:0 8px 68px;display:flex;flex-direction:column;gap:10px;}
+
+    /* ── Listing card ── */
+    .card{background:#fff;border-radius:8px;overflow:hidden;}
+    .card-imgs{display:flex;gap:8px;padding:8px 8px 0;height:108px;}
+    .card-img{flex:1;border-radius:8px;position:relative;overflow:hidden;}
+    .card-img-1{background:linear-gradient(135deg,#8B7355,#6B5A42);}
+    .card-img-2{background:linear-gradient(135deg,#4A6741,#2D4A2A);}
+    .img-badge{position:absolute;background:rgba(0,0,0,0.78);border-radius:6px;padding:2px 6px;font-size:9px;color:#fff;}
+    .img-badge.tr{top:6px;left:6px;}
+    .img-badge.bl{bottom:6px;left:6px;}
+    .card-body{padding:10px 10px 12px;}
+    .card-meta{font-size:11px;color:#434343;display:flex;align-items:center;gap:4px;margin-bottom:4px;}
+    .meta-dot{width:3px;height:3px;border-radius:50%;background:#434343;}
+    .card-name{font-size:13px;font-weight:500;color:#222;margin-bottom:2px;}
+    .card-loc{font-size:11px;color:#656565;margin-bottom:6px;}
+    .card-type{font-size:11px;color:#656565;}
+    .card-price{font-size:13px;font-weight:500;color:#222;margin-bottom:10px;}
+    .card-divider{height:1px;background:#E1E2E8;margin-bottom:8px;}
+    .card-footer{display:flex;align-items:center;gap:8px;}
+    .owner-av{width:24px;height:24px;border-radius:50%;background:#D8D8D8;flex-shrink:0;}
+    .owner-name{font-size:11px;color:#222;}
+    .owner-role{font-size:10px;color:#767676;}
+    .card-btns{display:flex;gap:5px;margin-left:auto;}
+    .btn-sec{height:28px;border-radius:8px;background:#F2F3F8;border:none;padding:0 8px;font-size:11px;font-weight:500;color:#5E23DC;font-family:'Rubik',sans-serif;cursor:pointer;}
+    .btn-ic{width:28px;height:28px;border-radius:8px;background:#F2F3F8;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#5E23DC;font-size:13px;}
+    .btn-ic.brand{background:#5E23DC;color:#fff;}
+
+    /* ── Bottom nav ── */
+    .bottom-nav{position:absolute;bottom:0;left:0;right:0;height:60px;background:#fff;border-top:1px solid #E8E8E8;display:flex;align-items:flex-start;padding-top:6px;z-index:10;}
+    .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+    .nav-item i{font-size:20px;color:#434343;}
+    .nav-item span{font-size:10px;color:#434343;}
+
+    /* ── Snackbar ── */
+    .snackbar{
+      position:absolute;top:52px;left:12px;right:12px;
+      background:#fff;border-radius:8px;
+      border:0.5px solid #E1E2E8;
+      box-shadow:0 8px 24px rgba(0,0,0,0.13);
+      display:flex;align-items:center;gap:10px;
+      padding:11px 14px;z-index:20;cursor:pointer;
+      transform:translateY(-90px);opacity:0;
+      transition:transform 0.42s cubic-bezier(0.34,1.26,0.64,1),opacity 0.28s ease;
+    }
+    .snackbar.show{transform:translateY(0);opacity:1;}
+    .snackbar-icon{width:34px;height:34px;border-radius:17px;background:#F8F5FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:#5E23DC;}
+    .snackbar-body{flex:1;}
+    .snackbar-title{font-size:13px;font-weight:500;color:rgba(0,0,0,0.88);line-height:1.3;}
+    .snackbar-sub{font-size:11px;color:#767676;margin-top:1px;}
+    .snackbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+    .snackbar-cta{font-size:12px;font-weight:500;color:#5E23DC;text-decoration:underline;white-space:nowrap;}
+    .snackbar-x{font-size:13px;color:#C8C8C8;}
+
+    /* ── Overlay ── */
+    .overlay{position:absolute;inset:0;background:rgba(0,0,0,0);z-index:25;pointer-events:none;border-radius:30px;transition:background 0.3s ease;}
+    .overlay.show{background:rgba(0,0,0,0.4);pointer-events:all;}
+
+    /* ── Bottom sheet ── */
+    .sheet{
+      position:absolute;bottom:0;left:0;right:0;
+      background:#fff;border-radius:20px 20px 0 0;
+      z-index:30;
+      transform:translateY(100%);
+      transition:transform 0.38s cubic-bezier(0.32,0.72,0,1);
+    }
+    .sheet.open{transform:translateY(0);}
+
+    /* Sheet header */
+    .sheet-header{padding:20px 16px 16px;border-bottom:1px solid #E1E2E8;}
+    .sheet-handle-wrap{display:flex;justify-content:center;padding:12px 0 4px;}
+    .sheet-handle{width:36px;height:4px;background:#D8D8D8;border-radius:2px;}
+    .sheet-header-row{display:flex;align-items:flex-end;justify-content:space-between;}
+    .sheet-title{font-size:16px;font-weight:500;color:#222;line-height:1.25;margin-bottom:4px;}
+    .sheet-sub{font-size:12px;color:#656565;letter-spacing:0.2px;}
+    .sheet-view-details{font-size:12px;color:#434343;text-decoration:underline;white-space:nowrap;cursor:pointer;padding-bottom:2px;}
+
+    /* Sheet body */
+    .sheet-body{padding:16px 16px 0;box-shadow:0 0 10px rgba(0,0,0,0.07);}
+    .section-label{font-size:12px;color:#222;margin-bottom:8px;letter-spacing:0.2px;}
+
+    /* Day pills */
+    .pills-row{display:flex;gap:10px;margin-bottom:16px;}
+    .pill{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 8px;border-radius:8px;border:1px solid #E1E2E8;background:#fff;cursor:pointer;transition:all 0.15s ease;text-align:center;}
+    .pill.selected{background:#F1EBFF;border-color:#5E23DC;}
+    .pill-main{font-size:12px;font-weight:500;color:#656565;letter-spacing:0.2px;}
+    .pill-sub{font-size:11px;color:#434343;margin-top:2px;letter-spacing:0.2px;}
+    .pill.selected .pill-main{color:#5E23DC;}
+    .pill.selected .pill-sub{color:#5E23DC;}
+
+    /* Time pills */
+    .time-row{display:flex;gap:8px;margin-bottom:0;}
+    .time-pill{flex:1;display:flex;align-items:center;justify-content:center;padding:11px 8px;border-radius:8px;border:1px solid #E1E2E8;background:#fff;cursor:pointer;font-size:12px;color:#434343;font-family:'Rubik',sans-serif;font-weight:400;letter-spacing:0.2px;transition:all 0.15s ease;text-align:center;}
+    .time-pill.selected{background:#F1EBFF;border-color:#5E23DC;color:#5E23DC;font-weight:500;}
+
+    /* Sheet footer */
+    .sheet-footer{padding:16px 24px;border-top:1px solid #E1E2E8;margin-top:16px;}
+    .confirm-btn{width:100%;height:48px;border-radius:8px;background:#5E23DC;border:none;color:#fff;font-size:14px;font-weight:500;font-family:'Rubik',sans-serif;cursor:pointer;transition:opacity 0.2s;}
+    .confirm-btn:active{opacity:0.85;}
+
+    /* ── Success toast ── */
+    .toast{
+      position:absolute;top:52px;left:12px;right:12px;
+      background:#fff;border-radius:8px;
+      border:0.5px solid #E1E2E8;
+      box-shadow:0 8px 24px rgba(0,0,0,0.13);
+      display:flex;align-items:center;gap:10px;
+      padding:11px 14px;z-index:40;
+      transform:translateY(-90px);opacity:0;
+      transition:transform 0.35s cubic-bezier(0.34,1.2,0.64,1),opacity 0.25s ease;
+    }
+    .toast.show{transform:translateY(0);opacity:1;}
+    .toast-icon{width:34px;height:34px;border-radius:17px;background:#E5F7EB;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px;color:#008F4B;}
+
+    /* purple top stripe on both snackbar-style cards */
+    .stripe{position:absolute;top:0;left:0;right:0;height:2px;background:#5E23DC;border-radius:8px 8px 0 0;}
+
+    /* ── Replay btn ── */
+    .replay{margin-top:16px;background:#fff;border:1px solid #D8D8D8;border-radius:8px;padding:9px 24px;font-size:13px;color:#434343;cursor:pointer;font-family:'Rubik',sans-serif;}
+    .replay:hover{background:#F2F3F8;}
+  </style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span class="status-time">9:30</span>
+    <div class="status-icons">
+      <i class="ti ti-wifi"></i>
+      <i class="ti ti-signal-3g"></i>
+      <i class="ti ti-battery-2"></i>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-area">
+    <div class="search-row">
+      <i class="ti ti-arrow-left" style="font-size:20px;color:#434343;flex-shrink:0;"></i>
+      <div class="search-box">
+        <i class="ti ti-search" style="font-size:16px;color:#434343;"></i>
+        <span class="search-placeholder">What are you looking for?</span>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="chip"><i class="ti ti-arrows-sort" style="font-size:12px;"></i></div>
+      <div class="chip active"><i class="ti ti-adjustments-horizontal" style="font-size:12px;"></i> Filters (3) · Clear</div>
+      <div class="chip">Budget <i class="ti ti-chevron-down" style="font-size:10px;"></i></div>
+      <div class="chip">BHK type <i class="ti ti-chevron-down" style="font-size:10px;"></i></div>
+    </div>
+  </div>
+
+  <div class="result-count">44 projects in Sector 24</div>
+
+  <!-- Cards -->
+  <div class="scroll-area">
+    <div class="card">
+      <div class="card-imgs">
+        <div class="card-img card-img-1">
+          <span class="img-badge tr">Zero brokerage &nbsp; RERA</span>
+          <span class="img-badge bl">1/23</span>
+        </div>
+        <div class="card-img card-img-2">
+          <span class="img-badge bl">1 day ago</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span>Ready to Move</span><div class="meta-dot"></div><span>Avg. Price/ sq.ft. <strong>₹14k</strong></span></div>
+        <div class="card-name">Ariisto Bellanza Phase 1</div>
+        <div class="card-loc">Sector 73, near Dwarka Expressway, New Gurgaon</div>
+        <div class="card-type">3 BHK Apartment</div>
+        <div class="card-price">₹ 73.50 L – ₹ 79 L</div>
+        <div class="card-divider"></div>
+        <div class="card-footer">
+          <div class="owner-av"></div>
+          <div><div class="owner-name">Yashsvir Singh</div><div class="owner-role">Owner</div></div>
+          <div class="card-btns">
+            <button class="btn-sec">View Number</button>
+            <button class="btn-ic"><i class="ti ti-brand-whatsapp"></i></button>
+            <button class="btn-ic brand"><i class="ti ti-phone"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-imgs">
+        <div class="card-img" style="background:linear-gradient(135deg,#5A6B8A,#3A4A62);">
+          <span class="img-badge tr">Zero brokerage &nbsp; RERA</span>
+          <span class="img-badge bl">1/23</span>
+        </div>
+        <div class="card-img" style="background:linear-gradient(135deg,#7A5A4A,#5A3A2A);">
+          <span class="img-badge bl">1 day ago</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span>Under Construction</span><div class="meta-dot"></div><span>Avg. Price/ sq.ft. <strong>₹12k</strong></span></div>
+        <div class="card-name">Sikka Karnam Greens</div>
+        <div class="card-loc">Sector 10, Greater Noida West</div>
+        <div class="card-type">2, 3 BHK Apartment</div>
+        <div class="card-price">₹35.4 L – ₹1.15 Cr</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item"><i class="ti ti-home"></i><span>Home</span></div>
+    <div class="nav-item"><i class="ti ti-building"></i><span>Buy</span></div>
+    <div class="nav-item"><i class="ti ti-bulb"></i><span>Suggestions</span></div>
+    <div class="nav-item"><i class="ti ti-heart"></i><span>Saved</span></div>
+  </div>
+
+  <!-- Snackbar -->
+  <div class="snackbar" id="snackbar">
+    <div class="stripe"></div>
+    <div class="snackbar-icon"><i class="ti ti-phone-calling"></i></div>
+    <div class="snackbar-body">
+      <div class="snackbar-title">Sellers are reaching out to you!</div>
+      <div class="snackbar-sub">Tap to set your preferred call time</div>
+    </div>
+    <div class="snackbar-right">
+      <span class="snackbar-cta">View</span>
+      <span class="snackbar-x" id="snackbarX"><i class="ti ti-x"></i></span>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Bottom sheet -->
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <div class="sheet-header">
+      <div class="sheet-header-row">
+        <div>
+          <div class="sheet-title">Set your preferred call time?</div>
+          <div class="sheet-sub">2 sellers are trying to call you</div>
+        </div>
+        <span class="sheet-view-details">View Details</span>
+      </div>
+    </div>
+    <div class="sheet-body">
+      <div class="section-label">Select your preferred day</div>
+      <div class="pills-row" id="dayPills">
+        <div class="pill selected" data-group="day" data-val="weekend">
+          <span class="pill-main">Weekend</span>
+          <span class="pill-sub">Sat-Sun</span>
+        </div>
+        <div class="pill" data-group="day" data-val="weekday">
+          <span class="pill-main">Weekday</span>
+          <span class="pill-sub">Mon-Fri</span>
+        </div>
+        <div class="pill" data-group="day" data-val="anyday">
+          <span class="pill-main">Anyday</span>
+          <span class="pill-sub">Flexible</span>
+        </div>
+      </div>
+      <div class="section-label">Select a preferred time</div>
+      <div class="time-row" id="timePills">
+        <div class="time-pill" data-group="time" data-val="morning">Morning</div>
+        <div class="time-pill" data-group="time" data-val="afternoon">Afternoon</div>
+        <div class="time-pill" data-group="time" data-val="evening">Evening</div>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <button class="confirm-btn" id="confirmBtn">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Success toast -->
+  <div class="toast" id="toast">
+    <div class="stripe"></div>
+    <div class="toast-icon"><i class="ti ti-circle-check"></i></div>
+    <div class="snackbar-body">
+      <div class="snackbar-title">Preference saved!</div>
+      <div class="snackbar-sub">Sellers will contact you soon</div>
+    </div>
+    <span class="snackbar-x"><i class="ti ti-x" style="font-size:13px;color:#C8C8C8;"></i></span>
+  </div>
+
+</div>
+
+<button class="replay" onclick="reset()">↺ Replay flow</button>
+
+<script>
+  const snackbar  = document.getElementById('snackbar');
+  const snackbarX = document.getElementById('snackbarX');
+  const overlay   = document.getElementById('overlay');
+  const sheet     = document.getElementById('sheet');
+  const confirmBtn= document.getElementById('confirmBtn');
+  const toast     = document.getElementById('toast');
+
+  let snackTimer = null;
+  let selectedDay  = 'weekend';
+  let selectedTime = null;
+
+  function reset() {
+    snackbar.classList.remove('show');
+    sheet.classList.remove('open');
+    overlay.classList.remove('show');
+    toast.classList.remove('show');
+    selectedDay  = 'weekend';
+    selectedTime = null;
+    document.querySelectorAll('[data-group="day"]').forEach(p => p.classList.toggle('selected', p.dataset.val === 'weekend'));
+    document.querySelectorAll('[data-group="time"]').forEach(p => p.classList.remove('selected'));
+    clearTimeout(snackTimer);
+    setTimeout(() => {
+      snackbar.classList.add('show');
+      snackTimer = setTimeout(() => snackbar.classList.remove('show'), 5000);
+    }, 700);
+  }
+
+  // Snackbar tap → open sheet
+  snackbar.addEventListener('click', e => {
+    if (e.target.closest('#snackbarX')) return;
+    clearTimeout(snackTimer);
+    snackbar.classList.remove('show');
+    setTimeout(() => { overlay.classList.add('show'); sheet.classList.add('open'); }, 120);
+  });
+
+  // X dismiss snackbar
+  snackbarX.addEventListener('click', e => {
+    e.stopPropagation();
+    clearTimeout(snackTimer);
+    snackbar.classList.remove('show');
+  });
+
+  // Close sheet on overlay tap
+  overlay.addEventListener('click', () => {
+    sheet.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+
+  // Pill selection
+  document.querySelectorAll('.pill, .time-pill').forEach(p => {
+    p.addEventListener('click', () => {
+      const group = p.dataset.group;
+      document.querySelectorAll(`[data-group="${group}"]`).forEach(x => x.classList.remove('selected'));
+      p.classList.add('selected');
+      if (group === 'day')  selectedDay  = p.dataset.val;
+      if (group === 'time') selectedTime = p.dataset.val;
+    });
+  });
+
+  // Confirm
+  confirmBtn.addEventListener('click', () => {
+    if (!selectedTime) {
+      confirmBtn.textContent = 'Pick a time first';
+      confirmBtn.style.opacity = '0.55';
+      setTimeout(() => { confirmBtn.textContent = 'Confirm'; confirmBtn.style.opacity = '1'; }, 1500);
+      return;
+    }
+    sheet.classList.remove('open');
+    overlay.classList.remove('show');
+    setTimeout(() => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3500);
+    }, 320);
+  });
+
+  reset();
+</script>
+</body>
+</html>
